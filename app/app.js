@@ -7,9 +7,10 @@ import { formatWhen, formatRelative, formatClock } from './lib/format.js';
 import { GitHubFile } from './lib/github.js';
 import { DemoFile } from './lib/demo.js';
 import { hyperspace, preloadHyperspace } from './lib/hyperspace.js';
+import { santaSleigh, preloadSanta } from './lib/santa.js';
 
 // Shown in Setup so we can tell which version a phone is running.
-const APP_VERSION = 9;
+const APP_VERSION = 10;
 const CONFIG_KEY = 'pilltime.config';
 const CACHE_KEY = 'pilltime.lastState';
 const POLL_MS = 60000;
@@ -322,7 +323,17 @@ async function confirmGiven(ev) {
   const iso = new Date(t).toISOString();
   const saved = await commit((cur) => applyGiven(cur, unitId, iso, config.name), `Given: ${unitId} at ${iso} by ${config.name}`);
   // Celebrate only once the dose is really saved.
-  if (saved) hyperspace();
+  if (saved) celebrate();
+}
+
+// The celebration after a dose is saved: Santa's sleigh every December
+// (by this phone's own date), the dog-head hyperspace the rest of the year.
+function isDecember(d = new Date()) {
+  return d.getMonth() === 11;
+}
+
+function celebrate() {
+  return isDecember() ? santaSleigh() : hyperspace();
 }
 
 async function undoDose(unitId, entry) {
@@ -566,7 +577,7 @@ async function manualRefresh() {
 }
 
 $('refresh').addEventListener('click', manualRefresh);
-preloadHyperspace();
+if (isDecember()) preloadSanta(); else preloadHyperspace();
 $('open-settings').addEventListener('click', () => {
   if ($('view-settings').hidden) showView('settings');
   else if (config) { showView('meds'); render(); }

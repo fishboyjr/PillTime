@@ -1,0 +1,4 @@
+`mountains-of-christmas-pills.woff2` is a subset of **Mountains of Christmas**
+(Bold), containing only the letters of "Pills delivered". It is licensed under
+the SIL Open Font License 1.1: https://openfontlicense.org. Source:
+https://fonts.google.com/specimen/Mountains+of+Christmas
