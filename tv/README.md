@@ -93,8 +93,10 @@ on screen. The footer shows what the service reports, for example
 - [x] **The pop-up shows** while PillTime is on screen (about 5 seconds).
 - [x] **The app alone does not alert in the background** (pressing Home
   pauses it).
-- [ ] **The background service keeps running.** Choose *Try with sample data*,
-  check the footer says "Background: on", press Home, and wait about 3 minutes.
-  Then leave the TV on another app for an hour or more and see whether
-  pop-ups keep coming, and after the TV has been turned off and on.
+- [x] **The background service shows pop-ups while other apps are on
+  screen:** after pressing Home, and after exiting PillTime with Back → Exit.
+- [x] **Alert boxes are not available:** `createAlert` is refused with
+  "Permission denied", so the service falls back to the 5-second pop-up.
+- [ ] **It keeps going for hours**, and **after the TV is turned off and on**
+  without opening PillTime.
 - [ ] **webOS version.** Needs webOS 5 or later (2020+ TVs).
