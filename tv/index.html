@@ -10,11 +10,35 @@
     <h1>PillTime</h1>
     <div id="clock"></div>
   </header>
-  <div id="alert" class="alert" hidden></div>
-  <main id="units"></main>
-  <footer id="status"></footer>
-  <!-- webOSTV.js from the LG SDK. Copied in by build.mjs if tv/webOSTV.js exists. -->
-  <script src="webOSTV.js" onerror="void 0"></script>
+
+  <section id="view-dashboard">
+    <div id="alert" class="alert" hidden></div>
+    <main id="units"></main>
+  </section>
+
+  <section id="view-setup" hidden>
+    <form id="setup-form" class="setup" autocomplete="off">
+      <h2>Set up this TV</h2>
+      <p class="hint">Use a fine-grained GitHub token with <b>Contents: Read-only</b> on the data repo only.
+        Typing it is easiest with the keyboard in the LG ThinQ app on your phone: copy the token there and paste it.</p>
+      <label>Data repo owner <input name="owner" class="field" spellcheck="false" autocapitalize="off"></label>
+      <label>Data repo name <input name="repo" class="field" spellcheck="false" autocapitalize="off"></label>
+      <label>GitHub token <input name="token" class="field" type="password" spellcheck="false" autocapitalize="off" placeholder="github_pat_…"></label>
+      <p id="setup-error" class="error" hidden></p>
+      <div class="buttons">
+        <button type="submit" class="field">Save and connect</button>
+        <button type="button" id="setup-demo" class="field secondary">Try with sample data</button>
+        <button type="button" id="setup-cancel" class="field secondary">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    <span id="status"></span>
+    <button type="button" id="open-setup" class="field link">⚙ Setup</button>
+  </footer>
+
+  <script src="webOSTV.js"></script>
   <script src="config.js"></script>
   <script src="bundle.js"></script>
 </body>

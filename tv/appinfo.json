@@ -1,6 +1,6 @@
 {
   "id": "com.household.pilltime",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "vendor": "Household",
   "type": "web",
   "main": "index.html",
@@ -8,5 +8,8 @@
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
   "bgColor": "#141816",
-  "resolution": "1920x1080"
+  "resolution": "1920x1080",
+  "requiredACG": [
+    "notification.operation"
+  ]
 }

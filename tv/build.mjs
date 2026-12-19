@@ -1,14 +1,19 @@
 #!/usr/bin/env node
 // Builds the sideloadable webOS TV app into tv/dist/ and, if the webOS CLI
-// (ares-package) is installed, packages it as an .ipk.
+// (ares-package) is installed, packages it as an .ipk in tv/.
 //
-//   node tv/build.mjs --demo     (sample data, meds come due 2 and 5 min after launch)
-//   PILLTIME_OWNER=me PILLTIME_REPO=pilltime-data PILLTIME_TV_TOKEN=github_pat_... node tv/build.mjs
+//   node tv/build.mjs            The normal build. No token inside: you enter
+//                                the read-only token on the TV the first time.
+//                                Safe to share.
+//   node tv/build.mjs --demo     Sample data only; meds come due 2 and 5
+//                                minutes after launch, for testing pop-ups.
+//   PILLTIME_TV_TOKEN=github_pat_... node tv/build.mjs
+//                                Builds the token in and skips setup on the TV.
+//                                Never share that .ipk or tv/dist/.
 //
-// Optional: PILLTIME_PATH (default state.json), PILLTIME_BRANCH.
-// The token must be a fine-grained token with Contents: Read-only on the data
-// repo only. It ends up inside the .ipk: never publish the .ipk or tv/dist/.
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync } from 'node:fs';
+// Optional: PILLTIME_OWNER and PILLTIME_REPO (prefilled on the setup screen;
+// default fishboyjr / PillTime-data), PILLTIME_PATH, PILLTIME_BRANCH.
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -36,17 +41,13 @@ export function bundle() {
 
 function main() {
   const cfg = {
-    owner: process.env.PILLTIME_OWNER || '',
-    repo: process.env.PILLTIME_REPO || '',
+    owner: process.env.PILLTIME_OWNER || 'fishboyjr',
+    repo: process.env.PILLTIME_REPO || 'PillTime-data',
     path: process.env.PILLTIME_PATH || 'state.json',
     branch: process.env.PILLTIME_BRANCH || '',
     token: noToken || demo ? '' : (process.env.PILLTIME_TV_TOKEN || ''),
     demo
   };
-  if (!noToken && !demo && (!cfg.owner || !cfg.repo || !cfg.token)) {
-    console.error('Set PILLTIME_OWNER, PILLTIME_REPO and PILLTIME_TV_TOKEN (read-only token).');
-    process.exit(1);
-  }
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(dist, { recursive: true });
   writeFileSync(join(dist, 'bundle.js'), bundle());
@@ -54,12 +55,8 @@ function main() {
   for (const f of ['appinfo.json', 'index.html', 'tv.css', 'icon.png', 'largeIcon.png']) {
     copyFileSync(join(here, f), join(dist, f));
   }
-  if (existsSync(join(here, 'webOSTV.js'))) {
-    copyFileSync(join(here, 'webOSTV.js'), join(dist, 'webOSTV.js'));
-  } else {
-    console.warn('tv/webOSTV.js not found: system toasts will be skipped. Get it from the webOS TV SDK.');
-  }
-  console.log(`Built ${dist}`);
+  copyFileSync(join(here, 'vendor', 'webOSTV.js'), join(dist, 'webOSTV.js'));
+  console.log(`Built ${dist}${cfg.token ? ' (token built in: do not share)' : ''}`);
   if (noToken) return;
   try {
     execFileSync('ares-package', [dist, '-o', here], { stdio: 'inherit' });
