@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- First-run setup: owner, repo and a read-only token, typed with the
+     on-screen keyboard. Up/Down and OK on the remote; Back leaves (when
+     there is a working setup to go back to). -->
+<component name="SetupView" extends="Group">
+  <interface>
+    <field id="config" type="assocarray" onChange="onConfig" />
+    <field id="canCancel" type="boolean" value="false" onChange="buildList" />
+    <field id="done" type="assocarray" alwaysNotify="true" />
+    <field id="active" type="boolean" value="false" onChange="onActive" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/lib/logic.brs" />
+  <script type="text/brightscript" uri="pkg:/components/lib/ui.brs" />
+  <script type="text/brightscript" uri="pkg:/components/SetupView.brs" />
+  <children>
+    <Rectangle translation="[360,80]" width="1200" height="900" color="0x1E2321FF" />
+    <Label id="title" translation="[408,116]" text="Set up PillTime" color="0xE8ECE9FF" font="font:MediumBoldSystemFont" />
+    <Label id="hint" translation="[408,184]" width="1104" wrap="true" lineSpacing="6" color="0x9AA5A0FF"
+      text="Use a fine-grained GitHub token with Contents: Read-only on the data repo only (not the phones' read-write token). It stays on this Roku. Tip: the Roku mobile app has a keyboard, so you can paste the token from your phone." font="font:MediumSystemFont" />
+    <LabelList id="list" translation="[408,340]" itemSize="[1104,72]" itemSpacing="[0,10]" numRows="6" vertFocusAnimationStyle="floatingFocus"
+      color="0xE8ECE9FF" focusedColor="0x0B1F19FF" focusBitmapBlendColor="0xF0B75AFF" font="font:MediumSystemFont" focusedFont="font:MediumBoldSystemFont" />
+    <Label id="error" translation="[408,880]" width="1104" wrap="true" maxLines="2" color="0xFF8A80FF" font="font:MediumSystemFont" />
+  </children>
+</component>

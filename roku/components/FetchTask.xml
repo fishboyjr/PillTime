@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Reads state.json once from the GitHub Contents API. Network calls must
+     not run on the render thread, so this is a Task. Read-only: never writes. -->
+<component name="FetchTask" extends="Task">
+  <interface>
+    <field id="config" type="assocarray" />
+    <field id="result" type="assocarray" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/lib/logic.brs" />
+  <script type="text/brightscript" uri="pkg:/components/FetchTask.brs" />
+</component>

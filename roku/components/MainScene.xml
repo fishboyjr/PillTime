@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The PillTime channel: dashboard, or setup the first time. -->
+<component name="MainScene" extends="Scene">
+  <interface>
+    <!-- Set by main.brs from the registry. -->
+    <field id="config" type="assocarray" onChange="onConfig" />
+    <!-- Set here after setup; main.brs writes it to the registry. -->
+    <field id="savedConfig" type="assocarray" />
+    <field id="launchArgs" type="assocarray" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+  <children>
+    <Rectangle id="bg" width="1920" height="1080" color="0x141816FF" />
+    <Dashboard id="dash" />
+    <SetupView id="setup" visible="false" />
+  </children>
+</component>

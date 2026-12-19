@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The dashboard: clock, "Due now" banner, one card per unit, status line.
+     Reads state.json every 60 s through FetchTask, redraws every 15 s.
+     Used by the channel (MainScene) and the screensaver (SaverScene). -->
+<component name="Dashboard" extends="Group">
+  <interface>
+    <field id="config" type="assocarray" onChange="onConfig" />
+    <field id="saverMode" type="boolean" value="false" onChange="render" />
+    <field id="running" type="boolean" value="false" onChange="onRunning" />
+    <field id="dueNow" type="boolean" value="false" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/lib/logic.brs" />
+  <script type="text/brightscript" uri="pkg:/components/lib/ui.brs" />
+  <script type="text/brightscript" uri="pkg:/components/Dashboard.brs" />
+  <children>
+    <Label id="title" translation="[72,48]" text="PillTime" color="0xE8ECE9FF" font="font:MediumBoldSystemFont" />
+    <Label id="clock" translation="[1148,52]" width="700" horizAlign="right" color="0x9AA5A0FF" font="font:MediumSystemFont" />
+    <Group id="banner" translation="[72,140]" visible="false">
+      <Rectangle width="1776" height="96" color="0xFF8A80FF" />
+      <Label id="bannerText" translation="[32,0]" width="1712" height="96" vertAlign="center" color="0x2A0B08FF" font="font:MediumBoldSystemFont" />
+    </Group>
+    <Group id="cards" translation="[72,170]" />
+    <Label id="message" translation="[72,300]" width="1776" wrap="true" color="0x9AA5A0FF" font="font:MediumSystemFont" />
+    <Label id="status" translation="[72,1000]" width="1300" color="0x9AA5A0FF" font="font:MediumSystemFont" />
+    <Label id="hint" translation="[1348,1000]" width="500" horizAlign="right" color="0xF0B75AFF" text="Setup: press OK or *" font="font:MediumBoldSystemFont" />
+    <Timer id="pollTimer" duration="60" repeat="true" />
+    <Timer id="tickTimer" duration="15" repeat="true" />
+  </children>
+</component>

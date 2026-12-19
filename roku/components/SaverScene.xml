@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- PillTime as a screensaver: the same cards, a red background while a
+     dose is due, and a slow drift so nothing burns in. Read-only. -->
+<component name="SaverScene" extends="Scene">
+  <interface>
+    <field id="config" type="assocarray" onChange="onConfig" />
+    <field id="savedConfig" type="assocarray" />
+    <field id="launchArgs" type="assocarray" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/SaverScene.brs" />
+  <children>
+    <Rectangle id="bg" width="1920" height="1080" color="0x000000FF" />
+    <Group id="drift">
+      <Dashboard id="dash" saverMode="true" />
+    </Group>
+    <Timer id="driftTimer" duration="60" repeat="true" />
+  </children>
+</component>

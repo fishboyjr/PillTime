@@ -10,12 +10,16 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Roku dev tools (BrightScript interpreter and compiler)
+        run: npm --prefix roku ci --no-audit --no-fund
       - run: npm test
       - name: TV bundle builds
         run: node tv/build.mjs --no-token
+      - name: Roku zip builds and BrightScript validates
+        run: node roku/build.mjs && npm --prefix roku run check

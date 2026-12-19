@@ -1,0 +1,15 @@
+{
+  "name": "pilltime-roku",
+  "private": true,
+  "type": "module",
+  "description": "Dev tools for the PillTime Roku channel (not part of the channel). The channel itself needs nothing installed to build.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "bsc --project bsconfig.json && bslint --project bsconfig.json"
+  },
+  "devDependencies": {
+    "@rokucommunity/brs": "0.47.6",
+    "@rokucommunity/bslint": "0.8.50",
+    "brighterscript": "0.73.10"
+  }
+}

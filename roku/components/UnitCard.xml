@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- One card per unit (a med, or a group given together): same design as the
+     phone and webOS cards. Due time large on the right, progress bar from the
+     last dose to the next, red when due, amber when within 30 minutes. -->
+<component name="UnitCard" extends="Group">
+  <interface>
+    <field id="width" type="float" value="868" onChange="draw" />
+    <field id="model" type="assocarray" onChange="draw" />
+    <field id="cardHeight" type="float" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/lib/ui.brs" />
+  <script type="text/brightscript" uri="pkg:/components/UnitCard.brs" />
+  <children>
+    <Rectangle id="bg" height="300" color="0x1E2321FF" />
+    <Rectangle id="edge" width="14" height="300" color="0x6FC2A8FF" />
+    <Label id="name" translation="[54,30]" wrap="true" maxLines="2" color="0xE8ECE9FF" font="font:MediumBoldSystemFont" />
+    <Label id="day" color="0x9AA5A0FF" font="font:MediumSystemFont" />
+    <Label id="time" color="0xE8ECE9FF" font="font:MediumBoldSystemFont" />
+    <Rectangle id="barBg" height="18" color="0x333B38FF" />
+    <Rectangle id="barFill" height="18" color="0x6FC2A8FF" />
+    <Label id="given" color="0x9AA5A0FF" font="font:MediumSystemFont" />
+    <Label id="count" horizAlign="right" color="0xE8ECE9FF" font="font:MediumBoldSystemFont" />
+  </children>
+</component>

@@ -23,7 +23,8 @@ Firebase, and only GitHub for hosting.
                                       └────────────────────────┘
 ```
 
-- **This repo (public):** the phone app (`app/`), the TV app (`tv/`), tests,
+- **This repo (public):** the phone app (`app/`), the webOS TV app (`tv/`),
+  the Roku channel (`roku/`), tests,
   and a template for the data repo (`data-repo-template/`). It holds no
   secrets and no medication data. The template only has placeholder names.
 - **Data repo (private, you create it):** `state.json`, push subscriptions,
@@ -59,7 +60,8 @@ the update procedure are in [`docs/state-schema.md`](docs/state-schema.md).
      menu → *Install app*).
    - In the app: enter your name, the data repo owner and name, and the
      phone token. Then tap **Turn on** under *Notifications on this phone*.
-4. **TV.** See [`tv/README.md`](tv/README.md).
+4. **TV.** LG webOS: see [`tv/README.md`](tv/README.md). Roku: see
+   [`roku/README.md`](roku/README.md).
 
 ## Using it
 
@@ -85,7 +87,8 @@ the update procedure are in [`docs/state-schema.md`](docs/state-schema.md).
 ## Development
 
 ```sh
-npm test            # schedule, checker, GitHub client and TV bundle tests
+npm test            # schedule, checker, GitHub client, TV bundle and Roku tests
+npm --prefix roku ci   # optional: Roku dev tools, so the Roku logic tests run too
 npm run serve       # serve app/ on http://localhost:8080
 ```
 
@@ -100,6 +103,7 @@ in `app/lib/`, and the TV build bundles the same files.
   GitHub schedule in this repo is a weaker backup.
 - iPhone push only works for the Home Screen app, on iOS 16.4 or later.
 - The TV only reacts while it is on. See the unverified items in
-  [`tv/README.md`](tv/README.md).
+  [`tv/README.md`](tv/README.md). The Roku channel cannot alert over other
+  channels at all; see [`roku/README.md`](roku/README.md).
 - Each phone stores its GitHub token in the app's local storage. Anyone with
   the unlocked phone can use it. The token can only touch the data repo.

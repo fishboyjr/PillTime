@@ -1,0 +1,9 @@
+{
+  "rootDir": ".",
+  "files": ["manifest", "source/**/*", "components/**/*", "images/**/*"],
+  "createPackage": false,
+  "retainStagingDir": false,
+  "diagnosticFilters": [],
+  "plugins": [],
+  "lintConfig": "bslint.json"
+}
