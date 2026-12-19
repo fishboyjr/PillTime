@@ -38,7 +38,7 @@ never commit or share it. `*.ipk` and `dist/` are gitignored.
      ```sh
      ares-setup-device                       # add the TV: its IP, port 9922, user "prisoner"
      ares-novacom --device tv --getkey        # enter the passphrase shown on the TV
-     ares-install --device tv com.household.pilltime_1.2.0_all.ipk
+     ares-install --device tv com.household.pilltime_1.3.0_all.ipk
      ares-launch  --device tv com.household.pilltime
      ```
 3. **Set up.** PillTime opens on a setup screen with the owner and repo
@@ -76,7 +76,9 @@ The package therefore includes a JS service, `service/`
   5 seconds of inactivity, and checks `state.json` every minute;
 - asks the activity manager to wake it every 5 minutes, surviving restarts if
   the TV allows (`activity.operation` permission), in case webOS stops it;
-- shows the same pop-up, once when a dose comes due and again every
+- shows a system alert box that stays until someone presses **Dismiss**
+  (`createAlert`), or the short pop-up if the TV refuses alerts, once when a
+  dose comes due and again every
   `settings.tv_repeat_minutes` (default 30) while it stays overdue.
 
 Opening PillTime hands it the setup (owner, repo, read-only token). The

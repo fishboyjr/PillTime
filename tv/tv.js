@@ -145,6 +145,7 @@ function refreshServiceStatus() {
       serviceText = 'Background: ' + (r.running ? 'on' : 'off') +
         (r.lastCheck ? ', checked ' + ago(r.lastCheck) : '') +
         (r.lastToast ? ', last pop-up ' + ago(r.lastToast) : '') +
+        (r.alert && r.alert.indexOf('refused') === 0 ? ' · alert box ' + r.alert + ', using pop-ups' : '') +
         (r.lastError ? ' · ' + r.lastError : '') +
         (r.wake && r.wake.indexOf('failed') === 0 ? ' · wake-up ' + r.wake : '') +
         (r.keepAlive && r.keepAlive.indexOf('failed') === 0 ? ' · keep-alive ' + r.keepAlive : '');

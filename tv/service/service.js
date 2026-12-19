@@ -4,7 +4,7 @@
 // "activity". This service holds one (keep-alive) and checks every minute.
 // It also asks the TV's activity manager to wake it every 5 minutes, in case
 // the TV stops it anyway. Each check reads state.json from GitHub and shows a
-// system pop-up when a dose is due.
+// system alert (or, if refused, a short pop-up) when a dose is due.
 //
 // Methods (called by the PillTime app):
 //   start  {owner, repo, path, token} or {demo: true}: save setup and run
@@ -30,7 +30,7 @@ var config = null;      // {owner, repo, path, token} or {demo: true, demoStart}
 var shown = {};         // pop-ups already shown, see logic.decide
 var keepAlive = null;
 var timer = null;
-var info = { started: null, lastCheck: null, lastToast: null, lastError: null, wake: null, keepAlive: null, checks: 0 };
+var info = { started: null, lastCheck: null, lastToast: null, lastError: null, wake: null, keepAlive: null, alert: null, checks: 0 };
 
 // ---------- saved setup ----------
 // Saved next to the service if that is writable, else in /tmp (lost on reboot;
@@ -90,6 +90,25 @@ function fetchState(cfg, done) {
 }
 
 // ---------- pop-ups ----------
+// First choice: a system alert box that stays on screen until someone presses
+// Dismiss. If the TV refuses alerts for this app, fall back to the short toast.
+
+function alertOrToast(message) {
+  service.call('luna://com.webos.notification/createAlert', {
+    sourceId: APP_ID,
+    title: 'PillTime',
+    message: message,
+    buttons: [{ label: 'Dismiss', focus: true }]
+  }, function (m) {
+    if (m.payload && m.payload.returnValue === false) {
+      info.alert = 'refused: ' + (m.payload.errorText || m.payload.errorCode || 'unknown');
+      toast(message);
+    } else {
+      info.alert = 'ok';
+      info.lastToast = new Date().toISOString();
+    }
+  });
+}
 
 function toast(message) {
   service.call('luna://com.webos.notification/createToast', { sourceId: APP_ID, message: message }, function (m) {
@@ -113,7 +132,7 @@ function check(done) {
       var repeat = (state.settings && state.settings.tv_repeat_minutes) || 0;
       var result = logic.decide(state, Date.now(), shown, repeat);
       shown = result.shown;
-      if (result.names.length) toast(logic.toastMessage(result.names));
+      if (result.names.length) alertOrToast(logic.toastMessage(result.names));
       save();
     }
     if (done) done();
@@ -189,7 +208,7 @@ service.register('status', function (message) {
     running: !!(config && timer),
     demo: !!(config && config.demo),
     started: info.started, lastCheck: info.lastCheck, lastToast: info.lastToast,
-    lastError: info.lastError, wake: info.wake, keepAlive: info.keepAlive, checks: info.checks
+    lastError: info.lastError, wake: info.wake, keepAlive: info.keepAlive, alert: info.alert, checks: info.checks
   });
 });
 

@@ -74,8 +74,10 @@ test('service: start holds keep-alive, schedules the wake-up, and a due check sh
     Date.now = () => t0 + 3 * 60000;
     const checkOut = [];
     methods.check({ payload: { $activity: { activityId: 2 } }, respond: respond(checkOut) });
-    const toast = calls.find((c) => c[0] === 'luna://com.webos.notification/createToast');
-    assert.ok(toast, 'pop-up requested');
+    assert.ok(!calls.some((c) => c[0] === 'luna://com.webos.notification/createToast'), 'alert accepted, so no toast');
+    const toast = calls.find((c) => c[0] === 'luna://com.webos.notification/createAlert');
+    assert.ok(toast, 'alert box requested');
+    assert.deepEqual(toast[1].buttons, [{ label: 'Dismiss', focus: true }]);
     assert.equal(toast[1].sourceId, 'com.household.pilltime');
     assert.match(toast[1].message, /^Dog meds due: 6-hour med A/);
     assert.deepEqual(calls.find((c) => c[0] === 'complete')[1], { restart: true }, 'wake-up re-armed');
@@ -88,6 +90,49 @@ test('service: start holds keep-alive, schedules the wake-up, and a due check sh
   } finally {
     Module._load = origLoad;
     Module._resolveFilename = origResolve;
+    Date.now = realNow;
+    global.setInterval = realSetInterval;
+    rmSync(SAVED, { force: true });
+  }
+});
+
+test('service: if the TV refuses the alert box, it falls back to the short pop-up', () => {
+  rmSync(SAVED, { force: true });
+  const calls = [];
+  const methods = {};
+  class FakeService {
+    constructor() { this.activityManager = {
+      create: (spec, cb) => cb({ activityId: 1 }),
+      complete: (a, o, cb) => cb()
+    }; }
+    register(name, fn) { methods[name] = fn; }
+    call(uri, params, cb) {
+      calls.push(uri);
+      cb({ payload: uri.endsWith('/createAlert') ? { returnValue: false, errorText: 'Not allowed' } : { returnValue: true } });
+    }
+  }
+  const origLoad = Module._load;
+  Module._load = function (request, parent, isMain) {
+    if (request === 'webos-service') return FakeService;
+    return origLoad.call(this, request, parent, isMain);
+  };
+  const realNow = Date.now;
+  const realSetInterval = global.setInterval;
+  global.setInterval = () => 1;
+  try {
+    delete require.cache[require.resolve('../tv/service/service.js')];
+    require('../tv/service/service.js');
+    methods.start({ payload: { demo: true }, respond() {} });
+    const t0 = realNow();
+    Date.now = () => t0 + 3 * 60000;
+    methods.check({ payload: {}, respond() {} });
+    assert.ok(calls.includes('luna://com.webos.notification/createAlert'), 'tried the alert box');
+    assert.ok(calls.includes('luna://com.webos.notification/createToast'), 'fell back to the pop-up');
+    let status;
+    methods.status({ payload: {}, respond(r) { status = r; } });
+    assert.equal(status.alert, 'refused: Not allowed');
+  } finally {
+    Module._load = origLoad;
     Date.now = realNow;
     global.setInterval = realSetInterval;
     rmSync(SAVED, { force: true });
