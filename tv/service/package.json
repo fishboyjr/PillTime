@@ -1,0 +1,7 @@
+{
+  "name": "com.household.pilltime.service",
+  "version": "1.2.0",
+  "description": "PillTime background checker for webOS TV",
+  "main": "service.js",
+  "private": true
+}

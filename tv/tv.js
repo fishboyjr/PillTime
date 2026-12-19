@@ -7,6 +7,7 @@
 // PILLTIME_CONFIG (defaults; a token there skips setup).
 
 var APP_ID = 'com.household.pilltime';
+var SERVICE_URI = 'luna://com.household.pilltime.service';
 var POLL_MS = 60000;
 var CONFIG_KEY = 'pilltime.tv.config';
 var TOASTED_KEY = 'pilltime.tv.toasted';
@@ -20,6 +21,9 @@ var state = null;
 var lastOk = null;
 var lastError = null;
 var pollTimer = null;
+var serviceOk = false;   // the background service is running and will show pop-ups
+var serviceText = '';    // shown in the footer
+var serviceKnown = false; // false until we know whether the service runs
 
 function $(id) { return document.getElementById(id); }
 
@@ -101,6 +105,7 @@ function saveToasted(t) {
 
 // One pop-up when a dose comes due, repeated every tv_repeat_minutes while overdue.
 function maybeToast(now) {
+  if (!serviceKnown || serviceOk) return; // the background service shows the pop-ups
   var toasted = loadToasted();
   var repeatMin = (state.settings && state.settings.tv_repeat_minutes) || 0;
   var names = [];
@@ -118,6 +123,50 @@ function maybeToast(now) {
   });
   saveToasted(keep);
   if (names.length) systemToast('Dog meds due: ' + names.join(', '));
+}
+
+// ---------- background service ----------
+// Hands the setup to the background service, which keeps checking and showing
+// pop-ups when PillTime is not on screen. Experimental: the footer shows what
+// the service reports, so we can see whether the TV lets it keep running.
+
+function ago(iso) {
+  return iso ? formatRelative(Date.parse(iso), Date.now()) : 'never';
+}
+
+function refreshServiceStatus() {
+  var ok = lunaCall(SERVICE_URI + '/status', {}, function (err, r) {
+    serviceKnown = true;
+    if (err || !r) {
+      serviceOk = false;
+      serviceText = 'Background: not running' + (err && err.errorText ? ' (' + err.errorText + ')' : '');
+    } else {
+      serviceOk = !!r.running;
+      serviceText = 'Background: ' + (r.running ? 'on' : 'off') +
+        (r.lastCheck ? ', checked ' + ago(r.lastCheck) : '') +
+        (r.lastToast ? ', last pop-up ' + ago(r.lastToast) : '') +
+        (r.lastError ? ' · ' + r.lastError : '') +
+        (r.wake && r.wake.indexOf('failed') === 0 ? ' · wake-up ' + r.wake : '') +
+        (r.keepAlive && r.keepAlive.indexOf('failed') === 0 ? ' · keep-alive ' + r.keepAlive : '');
+    }
+    render();
+  });
+  if (!ok) { serviceOk = false; serviceKnown = true; serviceText = ''; }
+}
+
+function startService() {
+  var params = config.demo ? { demo: true } : { owner: config.owner, repo: config.repo, path: config.path || 'state.json', token: config.token };
+  var ok = lunaCall(SERVICE_URI + '/start', params, function (err) {
+    if (err) {
+      serviceOk = false;
+      serviceKnown = true;
+      serviceText = 'Background: could not start (' + (err.errorText || err.errorCode || 'unknown') + ')';
+      render();
+    } else {
+      refreshServiceStatus();
+    }
+  });
+  if (!ok) { serviceOk = false; serviceKnown = true; serviceText = ''; }
 }
 
 // ---------- dashboard ----------
@@ -193,6 +242,7 @@ function render() {
   $('alert').textContent = dueLabels.length ? 'Due now: ' + dueLabels.join(', ') : '';
   var status = !config ? '' : (config.demo ? 'SAMPLE DATA · ' : '') + (lastOk ? 'Updated ' + formatRelative(lastOk, now) : 'Connecting…');
   if (lastError) status += ' · ' + lastError;
+  if (serviceText) status += ' · ' + serviceText;
   $('status').textContent = status;
 }
 
@@ -219,7 +269,9 @@ function startDashboard() {
   render();
   poll();
   clearInterval(pollTimer);
-  pollTimer = setInterval(poll, POLL_MS);
+  pollTimer = setInterval(function () { poll(); refreshServiceStatus(); }, POLL_MS);
+  serviceKnown = false;
+  startService();
 }
 
 // ---------- views and the remote ----------

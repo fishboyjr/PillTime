@@ -1,0 +1,10 @@
+{
+  "id": "com.household.pilltime.service",
+  "description": "PillTime: checks for due doses in the background and shows a pop-up",
+  "services": [
+    {
+      "name": "com.household.pilltime.service",
+      "description": "PillTime background checker"
+    }
+  ]
+}

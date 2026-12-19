@@ -21,6 +21,7 @@ import { execFileSync } from 'node:child_process';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const dist = join(here, 'dist');
+const serviceDist = join(here, 'dist-service');
 const noToken = process.argv.includes('--no-token'); // for CI syntax checks
 const demo = process.argv.includes('--demo'); // sample data, no repo or token needed
 
@@ -56,10 +57,16 @@ function main() {
     copyFileSync(join(here, f), join(dist, f));
   }
   copyFileSync(join(here, 'vendor', 'webOSTV.js'), join(dist, 'webOSTV.js'));
+  // The background service is packaged next to the app.
+  rmSync(serviceDist, { recursive: true, force: true });
+  mkdirSync(serviceDist, { recursive: true });
+  for (const f of ['services.json', 'package.json', 'service.js', 'logic.js']) {
+    copyFileSync(join(here, 'service', f), join(serviceDist, f));
+  }
   console.log(`Built ${dist}${cfg.token ? ' (token built in: do not share)' : ''}`);
   if (noToken) return;
   try {
-    execFileSync('ares-package', [dist, '-o', here], { stdio: 'inherit' });
+    execFileSync('ares-package', [dist, serviceDist, '-o', here], { stdio: 'inherit' });
   } catch {
     console.log('ares-package not available; install the webOS CLI to make an .ipk (see tv/README.md).');
   }

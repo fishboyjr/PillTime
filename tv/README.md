@@ -38,7 +38,7 @@ never commit or share it. `*.ipk` and `dist/` are gitignored.
      ```sh
      ares-setup-device                       # add the TV: its IP, port 9922, user "prisoner"
      ares-novacom --device tv --getkey        # enter the passphrase shown on the TV
-     ares-install --device tv com.household.pilltime_1.1.0_all.ipk
+     ares-install --device tv com.household.pilltime_1.2.0_all.ipk
      ares-launch  --device tv com.household.pilltime
      ```
 3. **Set up.** PillTime opens on a setup screen with the owner and repo
@@ -62,15 +62,37 @@ The app calls `luna://com.webos.notification/createToast` with `message` and
 `sourceId`, through LG's `webOSTV.js` (Apache 2.0, in `vendor/`), and declares
 the `notification.operation` permission in `appinfo.json` (`requiredACG`).
 LG's store guidelines reserve notifications for the system, but that is a
-store-review rule and does not apply to a sideloaded app.
+store-review rule and does not apply to a sideloaded app. webOS shows these
+pop-ups for about 5 seconds; apps cannot change that.
+
+## Background service (experimental, since 1.2)
+
+webOS pauses an app that is not on screen, so the app alone cannot alert while
+you watch something else (tested on a real TV: no pop-up after pressing Home).
+The package therefore includes a JS service, `service/`
+(`com.household.pilltime.service`), which:
+
+- holds a keep-alive activity, because webOS otherwise stops a service after
+  5 seconds of inactivity, and checks `state.json` every minute;
+- asks the activity manager to wake it every 5 minutes, surviving restarts if
+  the TV allows (`activity.operation` permission), in case webOS stops it;
+- shows the same pop-up, once when a dose comes due and again every
+  `settings.tv_repeat_minutes` (default 30) while it stays overdue.
+
+Opening PillTime hands it the setup (owner, repo, read-only token). The
+service keeps the setup in a file next to itself (or `/tmp`) and in the
+wake-up activity, all on the TV. While the service runs, the app leaves the
+pop-ups to it; if the TV refuses the service, the app shows them itself while
+on screen. The footer shows what the service reports, for example
+"Background: on, checked 2 min ago", or why it is not running.
 
 ## Still to check on a real TV
 
-- [ ] **The pop-up shows.** If a call fails, the reason appears at the bottom
-  of the TV screen ("Pop-up failed: …"). The red banner inside the app shows
-  either way.
-- [ ] **Running in the background.** webOS may pause an app that is not on
-  screen. Test: choose *Try with sample data*, switch to live TV or another app
-  straight away, and wait about 3 minutes. If no pop-up appears, PillTime only
-  alerts while it is on screen.
+- [x] **The pop-up shows** while PillTime is on screen (about 5 seconds).
+- [x] **The app alone does not alert in the background** (pressing Home
+  pauses it).
+- [ ] **The background service keeps running.** Choose *Try with sample data*,
+  check the footer says "Background: on", press Home, and wait about 3 minutes.
+  Then leave the TV on another app for an hour or more and see whether
+  pop-ups keep coming, and after the TV has been turned off and on.
 - [ ] **webOS version.** Needs webOS 5 or later (2020+ TVs).

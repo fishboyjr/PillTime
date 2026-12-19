@@ -1,6 +1,6 @@
 {
   "id": "com.household.pilltime",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "vendor": "Household",
   "type": "web",
   "main": "index.html",
@@ -10,6 +10,7 @@
   "bgColor": "#141816",
   "resolution": "1920x1080",
   "requiredACG": [
-    "notification.operation"
+    "notification.operation",
+    "activity.operation"
   ]
 }
