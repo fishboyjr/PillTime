@@ -8,9 +8,11 @@ import { GitHubFile } from './lib/github.js';
 import { DemoFile } from './lib/demo.js';
 import { hyperspace, preloadHyperspace } from './lib/hyperspace.js';
 import { santaSleigh, preloadSanta } from './lib/santa.js';
+import { newYearCountdown, newYearDrop, happyNewYear, preloadNewYear } from './lib/newyear.js';
+import { pickCelebration } from './lib/celebration.js';
 
 // Shown in Setup so we can tell which version a phone is running.
-const APP_VERSION = 10;
+const APP_VERSION = 11;
 const CONFIG_KEY = 'pilltime.config';
 const CACHE_KEY = 'pilltime.lastState';
 const POLL_MS = 60000;
@@ -323,17 +325,24 @@ async function confirmGiven(ev) {
   const iso = new Date(t).toISOString();
   const saved = await commit((cur) => applyGiven(cur, unitId, iso, config.name), `Given: ${unitId} at ${iso} by ${config.name}`);
   // Celebrate only once the dose is really saved.
-  if (saved) celebrate();
+  if (saved) celebrate(iso);
 }
 
-// The celebration after a dose is saved: Santa's sleigh every December
-// (by this phone's own date), the dog-head hyperspace the rest of the year.
-function isDecember(d = new Date()) {
-  return d.getMonth() === 11;
+// The celebration after a dose is saved. lib/celebration.js has the calendar.
+function celebrate(givenAt) {
+  const c = pickCelebration(state, givenAt);
+  if (c.kind === 'countdown') return newYearCountdown(c);
+  if (c.kind === 'balldrop') return newYearDrop(c);
+  if (c.kind === 'newyear') return happyNewYear(c);
+  return c.kind === 'santa' ? santaSleigh() : hyperspace();
 }
 
-function celebrate() {
-  return isDecember() ? santaSleigh() : hyperspace();
+// Load this month's pictures and lettering ahead of the first dose.
+function preloadCelebration() {
+  const month = new Date().getMonth();
+  if (month === 11) preloadSanta();
+  if (month === 11 || month === 0) preloadNewYear();
+  else preloadHyperspace();
 }
 
 async function undoDose(unitId, entry) {
@@ -577,7 +586,7 @@ async function manualRefresh() {
 }
 
 $('refresh').addEventListener('click', manualRefresh);
-if (isDecember()) preloadSanta(); else preloadHyperspace();
+preloadCelebration();
 $('open-settings').addEventListener('click', () => {
   if ($('view-settings').hidden) showView('settings');
   else if (config) { showView('meds'); render(); }

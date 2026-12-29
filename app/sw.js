@@ -1,10 +1,10 @@
 // Service worker: offline app shell and Web Push display.
 // Bump VERSION when shell files change so phones pick up the new copy.
-const VERSION = 'pilltime-v10';
+const VERSION = 'pilltime-v11';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js',
-  'lib/schedule.js', 'lib/format.js', 'lib/github.js', 'lib/demo.js', 'lib/hyperspace.js', 'lib/santa.js', 'images/dog-head.webp',
-  'fonts/mountains-of-christmas-pills.woff2',
+  'lib/schedule.js', 'lib/format.js', 'lib/github.js', 'lib/demo.js', 'lib/hyperspace.js', 'lib/santa.js', 'lib/newyear.js', 'lib/celebration.js', 'images/dog-head.webp',
+  'fonts/mountains-of-christmas-pills.woff2', 'fonts/limelight-new-year.woff2',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png',
   'icons/icon-192.png', 'icons/icon-512.png'
 ];
