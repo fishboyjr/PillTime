@@ -489,7 +489,7 @@ export function countdownScene({ daysLeft, year }) {
   const days = clamp(Math.round(daysLeft), 1, 9); // never zero
   const steps = Array(10 - days).fill(COUNT_MS);
   const duration = steps.length * COUNT_MS + HOLD_MS;
-  const header = days === 1 ? '1 day to go!' : `${days} days to go!`;
+  const header = days === 1 ? 'Almost there!' : `${days} days to go!`;
   return {
     duration, still: duration - 1,
     draw(ctx, img, vw, vh, t) {
